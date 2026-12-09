@@ -54,7 +54,7 @@ export function assertSafeUrl(
     if (raw.startsWith('/src/assets/images/') && !raw.includes('..')) {
       return raw;
     }
-    if (/^\/uploads\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(raw)) {
+    if (/^\/(?:api\/)?uploads\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(raw)) {
       return raw;
     }
   }

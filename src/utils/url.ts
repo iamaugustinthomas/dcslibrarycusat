@@ -78,7 +78,7 @@ export function toSafeImageSrc(rawUrl: string | undefined | null): string {
   if (trimmed.startsWith('/src/assets/images/') && !trimmed.includes('..')) {
     return trimmed;
   }
-  if (/^\/uploads\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(trimmed)) {
+  if (/^\/(?:api\/)?uploads\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(trimmed)) {
     return trimmed;
   }
   try {

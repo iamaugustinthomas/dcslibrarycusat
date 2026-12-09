@@ -24,6 +24,7 @@ import {
   NoticeModel,
   ResourceLinkModel,
   SiteSettingsModel,
+  UploadedImageModel,
 } from './server/models.ts';
 import { seedDatabaseIfEmpty } from './server/seed.ts';
 import {
@@ -74,10 +75,14 @@ interface LocalStore {
   admin: { username: string; passwordHash: string } | null;
 }
 
-const DATA_DIR = path.resolve(__dirname, 'data');
+const isVercelRuntime = Boolean(process.env.VERCEL);
+const DATA_DIR = isVercelRuntime
+  ? '/tmp/dcs-library-data'
+  : path.resolve(__dirname, 'data');
 const LOCAL_STORE_PATH = path.resolve(DATA_DIR, 'library-store.json');
 
 let useMongoDb = false;
+let dbInitPromise: Promise<void> | null = null;
 
 function createDefaultLocalStore(): LocalStore {
   return {
@@ -135,11 +140,18 @@ function loadLocalStore(): LocalStore {
 const localStore: LocalStore = loadLocalStore();
 
 function saveLocalStore(): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(localStore, null, 2), {
-    encoding: 'utf8',
-    mode: 0o600,
-  });
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(localStore, null, 2), {
+      encoding: 'utf8',
+      mode: 0o600,
+    });
+  } catch (err) {
+    console.warn(
+      'Unable to persist local store file:',
+      err instanceof Error ? err.message : 'Unknown error'
+    );
+  }
 }
 
 function getEnvAdminOverride(): { username: string; password: string } | null {
@@ -327,7 +339,9 @@ async function connectDatabase(): Promise<void> {
   }
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+    if (mongoose.connection.readyState !== 1) {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+    }
     useMongoDb = true;
     await seedDatabaseIfEmpty();
     await migrateSharedDefaultImages();
@@ -343,6 +357,19 @@ async function connectDatabase(): Promise<void> {
       error instanceof Error ? error.message : 'Unknown error'
     );
   }
+}
+
+export async function ensureDatabaseReady(): Promise<void> {
+  if (useMongoDb && mongoose.connection.readyState === 1) {
+    return;
+  }
+  if (!dbInitPromise) {
+    dbInitPromise = connectDatabase().catch((err) => {
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  await dbInitPromise;
 }
 
 function validateSiteSettingsPayload(body: Record<string, unknown>): SiteSettingsData {
@@ -512,15 +539,22 @@ function validateSiteSettingsPayload(body: Record<string, unknown>): SiteSetting
   };
 }
 
-async function startServer(): Promise<void> {
-  await connectDatabase();
-
+export function createApiApp(): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '5mb' }));
 
-  const uploadsDir = path.resolve(__dirname, 'uploads');
-  fs.mkdirSync(uploadsDir, { recursive: true });
+  const uploadsDir = isVercelRuntime
+    ? '/tmp/dcs-library-uploads'
+    : path.resolve(__dirname, 'uploads');
+
+  if (!isVercelRuntime) {
+    try {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    } catch {
+      // Ignore if directory cannot be created
+    }
+  }
 
   // Basic security response headers
   app.use((_req, res, next) => {
@@ -529,10 +563,68 @@ async function startServer(): Promise<void> {
     next();
   });
 
-  app.use('/uploads', express.static(uploadsDir, { index: false, dotfiles: 'ignore' }));
+  // Ensure MongoDB / store initialization completes before API or upload routes execute
+  app.use(['/api', '/uploads'], async (_req, res, next) => {
+    try {
+      await ensureDatabaseReady();
+      next();
+    } catch (error) {
+      console.error('Database initialization error:', error);
+      res.status(500).json({ error: 'Unable to initialize library database.' });
+    }
+  });
+
+  // Serve uploaded images from MongoDB Atlas (Vercel-safe) or local disk
+  const serveUploadedImage = async (req: Request, res: Response): Promise<void> => {
+    const filename = String(req.params.filename ?? '').trim();
+    if (!/^[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(filename)) {
+      res.status(400).json({ error: 'Invalid image filename.' });
+      return;
+    }
+
+    try {
+      if (useMongoDb) {
+        const stored = await UploadedImageModel.findOne({ filename }).lean<{
+          mimeType?: string;
+          data?: Buffer | { buffer?: Buffer };
+        }>();
+        if (stored && stored.data) {
+          const binary = Buffer.isBuffer(stored.data)
+            ? stored.data
+            : Buffer.from((stored.data as { buffer: Uint8Array }).buffer);
+          res.setHeader('Content-Type', stored.mimeType || 'image/webp');
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.send(binary);
+          return;
+        }
+      }
+
+      const resolvedPath = path.resolve(uploadsDir, filename);
+      if (
+        resolvedPath.startsWith(uploadsDir + path.sep) &&
+        fs.existsSync(resolvedPath)
+      ) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.sendFile(resolvedPath);
+        return;
+      }
+
+      res.status(404).json({ error: 'Image not found.' });
+    } catch (error) {
+      console.error('Serve uploaded image error:', error);
+      res.status(500).json({ error: 'Unable to load image.' });
+    }
+  };
+
+  app.get('/api/uploads/:filename', (req, res) => {
+    void serveUploadedImage(req, res);
+  });
+  app.get('/uploads/:filename', (req, res) => {
+    void serveUploadedImage(req, res);
+  });
 
   // ── Authenticated Image Upload Route (JPEG, PNG, WebP up to 2.5 MB) ────────
-  app.post('/api/upload-image', requireAdmin, (req, res) => {
+  app.post('/api/upload-image', requireAdmin, async (req, res) => {
     try {
       const mimeType = assertPlainString(req.body?.mimeType, 'Image type', {
         required: true,
@@ -586,6 +678,18 @@ async function startServer(): Promise<void> {
       }
 
       const safeFileName = `img_${crypto.randomUUID().replace(/-/g, '')}.${ext}`;
+
+      if (useMongoDb) {
+        await UploadedImageModel.create({
+          filename: safeFileName,
+          mimeType,
+          data: buffer,
+        });
+        res.status(201).json({ imageUrl: `/api/uploads/${safeFileName}` });
+        return;
+      }
+
+      fs.mkdirSync(uploadsDir, { recursive: true });
       const resolvedPath = path.resolve(uploadsDir, safeFileName);
       if (!resolvedPath.startsWith(uploadsDir + path.sep)) {
         res.status(400).json({ error: 'Invalid upload destination.' });
@@ -593,7 +697,7 @@ async function startServer(): Promise<void> {
       }
 
       fs.writeFileSync(resolvedPath, buffer);
-      res.status(201).json({ imageUrl: `/uploads/${safeFileName}` });
+      res.status(201).json({ imageUrl: `/api/uploads/${safeFileName}` });
     } catch (error) {
       res.status(400).json({
         error: error instanceof Error ? error.message : 'Unable to upload image.',
@@ -1570,6 +1674,13 @@ async function startServer(): Promise<void> {
     }
   });
 
+  return app;
+}
+
+async function startServer(): Promise<void> {
+  await ensureDatabaseReady();
+  const app = createApiApp();
+
   // ── Vite Dev Middleware or Production Static Build ─────────────────────────
   const isProduction = process.env.NODE_ENV === 'production';
   const distDir = path.resolve(__dirname, 'dist');
@@ -1599,4 +1710,11 @@ async function startServer(): Promise<void> {
   });
 }
 
-void startServer();
+const isDirectExecution =
+  typeof process !== 'undefined' &&
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === __filename;
+
+if (!isVercelRuntime && isDirectExecution) {
+  void startServer();
+}

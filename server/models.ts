@@ -143,6 +143,15 @@ const newBookSchema = new Schema(
   { timestamps: true }
 );
 
+const uploadedImageSchema = new Schema(
+  {
+    filename: { type: String, required: true, unique: true, index: true },
+    mimeType: { type: String, required: true },
+    data: { type: Buffer, required: true },
+  },
+  { timestamps: true }
+);
+
 export const SiteSettingsModel =
   mongoose.models.SiteSettings || mongoose.model('SiteSettings', siteSettingsSchema);
 
@@ -160,3 +169,6 @@ export const AdminUserModel =
 
 export const NewBookModel =
   mongoose.models.NewBook || mongoose.model('NewBook', newBookSchema);
+
+export const UploadedImageModel =
+  mongoose.models.UploadedImage || mongoose.model('UploadedImage', uploadedImageSchema);
