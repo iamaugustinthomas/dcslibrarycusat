@@ -1,6 +1,6 @@
 # Department of Computer Science (DCS) Library — CUSAT
 
-Official digital portal for the **Department of Computer Science Library, Cochin University of Science and Technology (CUSAT)**. Built as a full-stack React + Express web application backed by **MongoDB Atlas** (with automatic local JSON persistence when `MONGODB_URI` is not configured), designed so librarians can manage every link, notice, image, font, and policy directly from the browser.
+Official digital portal for the **Department of Computer Science Library, Cochin University of Science and Technology (CUSAT)**. Built as a full-stack  web application, designed so librarians can manage every link, notice, image, font, and policy directly from the browser.
 
 ---
 
@@ -47,8 +47,6 @@ Sign in via **Librarian Login** to enable the Librarian Bar and edit the entire 
 
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4, Lucide React, Vite 8
 - **Backend:** Node.js, Express 4 (`server.ts`), TypeScript (`tsx`)
-- **Database:** MongoDB Atlas via Mongoose 9 (with persistent local JSON fallback at `data/library-store.json` if `MONGODB_URI` is unset)
-- **Authentication:** `bcryptjs` password hashing + `jsonwebtoken` (JWT) Bearer sessions
 
 ---
 
