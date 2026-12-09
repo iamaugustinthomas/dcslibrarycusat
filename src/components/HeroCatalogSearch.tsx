@@ -66,13 +66,7 @@ export function HeroCatalogSearch({
     <section id="catalog" className="border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.52, ease: EASE_OUT_EXPO }}
-            className="flex flex-col justify-center lg:col-span-7"
-          >
+          <div className="flex flex-col justify-center lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-medium text-[#1E3A8A]">
                 {settings.institutionName}
@@ -98,13 +92,7 @@ export function HeroCatalogSearch({
             </p>
 
             {/* CUSAT OPAC Catalog Search Box */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: EASE_OUT_EXPO }}
-              className="mt-8 rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-6"
-            >
+            <div className="mt-8 rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <label
                   htmlFor="cusat-opac-query"
@@ -239,16 +227,10 @@ export function HeroCatalogSearch({
                   Browse all {resourceCount} e-portals
                 </a>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          <motion.figure
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.985 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.58, delay: 0.1, ease: EASE_OUT_EXPO }}
-            className="flex flex-col lg:col-span-5"
-          >
+          <figure className="flex flex-col lg:col-span-5">
             <div className="group relative flex-1 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 min-h-[260px]">
               {!heroImgError ? (
                 <img
@@ -283,17 +265,11 @@ export function HeroCatalogSearch({
               </span>
               <span className="font-mono">CUSAT · Kochi</span>
             </figcaption>
-          </motion.figure>
+          </figure>
         </div>
 
         {/* Operational Utility Strip */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, delay: 0.16, ease: EASE_OUT_EXPO }}
-          className="mt-10 grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-[#F8FAFC] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
-        >
+        <div className="mt-10 grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-[#F8FAFC] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="px-5 py-4">
             <p className="text-xs font-medium text-slate-500">Reading Room Hours</p>
             <p className="mt-1 font-mono text-sm font-medium text-[#0F172A] tabular-nums">
@@ -324,7 +300,7 @@ export function HeroCatalogSearch({
               2nd Floor, CUSAT Computer Science Department, South Kalamassery, Ernakulam, Keralam, 682022
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

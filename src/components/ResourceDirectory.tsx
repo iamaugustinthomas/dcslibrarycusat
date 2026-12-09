@@ -23,8 +23,6 @@ interface ResourceDirectoryProps {
   onMoveResource: (resourceId: string, direction: 'prev' | 'next') => void;
 }
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 const CATEGORY_TABS: Array<'All' | ResourceCategory> = [
   'All',
   'CUSAT Portals',
@@ -74,13 +72,7 @@ export function ResourceDirectory({
 
   return (
     <section id="resources" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.48, ease: EASE_OUT_EXPO }}
-        className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
-      >
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-[#1E3A8A]">
             Digital Resources &amp; E-Portal Directory
@@ -104,7 +96,7 @@ export function ResourceDirectory({
             Add Resource Portal
           </button>
         )}
-      </motion.div>
+      </div>
 
       {/* Filter Bar */}
       <div className="mt-8 flex flex-col gap-4 border-y border-slate-200 py-4 lg:flex-row lg:items-center lg:justify-between">
@@ -160,14 +152,7 @@ export function ResourceDirectory({
 
       {/* Featured Main University Library Portal */}
       {featuredPortal && (
-        <motion.article
-          key={`featured-${selectedCategory}-${featuredPortal.id}`}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-          className="group mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:border-slate-300 hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]"
-        >
+        <article className="group mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:border-slate-300 hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
             <div className="relative lg:col-span-5">
               <PortalVisualHeader resource={featuredPortal} tall />
@@ -225,7 +210,7 @@ export function ResourceDirectory({
               </div>
             </div>
           </div>
-        </motion.article>
+        </article>
       )}
 
       {/* Visual Resource Cards Grid */}
@@ -249,23 +234,12 @@ export function ResourceDirectory({
           </button>
         </div>
       ) : (
-        <div
-          key={selectedCategory}
-          className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {gridResources.map((resource, idx) => {
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {gridResources.map((resource) => {
             const globalIndex = resources.findIndex((r) => r.id === resource.id);
             return (
-              <motion.article
+              <article
                 key={resource.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: 0.42,
-                  delay: Math.min((idx % 3) * 0.055, 0.18),
-                  ease: EASE_OUT_EXPO,
-                }}
                 className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_28px_rgba(15,23,42,0.06)]"
               >
                 <div className="relative">
@@ -318,7 +292,7 @@ export function ResourceDirectory({
                     )}
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

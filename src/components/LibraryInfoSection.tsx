@@ -1,5 +1,4 @@
 import { Pencil } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import type { LibraryInfoConfig } from '../types/library';
 
 interface LibraryInfoSectionProps {
@@ -8,24 +7,14 @@ interface LibraryInfoSectionProps {
   onEditLibraryInfo: () => void;
 }
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function LibraryInfoSection({
   libraryInfo,
   isAdmin,
   onEditLibraryInfo,
 }: LibraryInfoSectionProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <section id="library-info" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.48, ease: EASE_OUT_EXPO }}
-        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-      >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-[#1E3A8A]">Visitor &amp; Member Guide</p>
           <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
@@ -47,17 +36,11 @@ export function LibraryInfoSection({
             Edit Library Info &amp; Rules
           </button>
         )}
-      </motion.div>
+      </div>
 
       {/* Top Row: Opening Hours & Contact Details */}
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
-          className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-6"
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-6">
           <h3 className="font-serif text-xl font-semibold text-[#0F172A]">
             Opening Hours
           </h3>
@@ -78,15 +61,9 @@ export function LibraryInfoSection({
               </div>
             ))}
           </dl>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.46, delay: 0.07, ease: EASE_OUT_EXPO }}
-          className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-6"
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-6">
           <h3 className="font-serif text-xl font-semibold text-[#0F172A]">
             Location &amp; Contact Desk
           </h3>
@@ -126,18 +103,12 @@ export function LibraryInfoSection({
               </div>
             </div>
           </dl>
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom Row: Borrowing Limits Table & Library Rules */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.46, delay: 0.04, ease: EASE_OUT_EXPO }}
-          className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-7"
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-7">
           <h3 className="font-serif text-xl font-semibold text-[#0F172A]">
             Borrowing Privileges
           </h3>
@@ -173,15 +144,9 @@ export function LibraryInfoSection({
               </tbody>
             </table>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.46, delay: 0.11, ease: EASE_OUT_EXPO }}
-          className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-5"
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300 sm:p-7 lg:col-span-5">
           <h3 className="font-serif text-xl font-semibold text-[#0F172A]">
             Library Rules &amp; Conduct
           </h3>
@@ -199,7 +164,7 @@ export function LibraryInfoSection({
               </li>
             ))}
           </ol>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

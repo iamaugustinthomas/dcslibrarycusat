@@ -11,6 +11,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react';
 import type { NewBookItem } from '../types/library';
 import { buildOpacSearchHref, formatDisplayDate, toSafeHref, toSafeImageSrc } from '../utils/url';
+import { BookQuickPreviewModal } from './BookQuickPreviewModal';
 
 interface NewArrivalsCarouselProps {
   books: NewBookItem[];
@@ -35,8 +36,15 @@ export function NewArrivalsCarousel({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(books.length > 1);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (previewIndex !== null && previewIndex >= books.length) {
+      setPreviewIndex(null);
+    }
+  }, [books.length, previewIndex]);
 
   const syncScrollState = useCallback(() => {
     const el = trackRef.current;
@@ -179,6 +187,16 @@ export function NewArrivalsCarousel({
                   <motion.article
                     key={book.id}
                     data-book-card
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Quick preview ${book.title} by ${book.author}`}
+                    onClick={() => setPreviewIndex(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setPreviewIndex(idx);
+                      }
+                    }}
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
@@ -186,10 +204,10 @@ export function NewArrivalsCarousel({
                       delay: Math.min(idx * 0.05, 0.25),
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="group relative flex w-[292px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] sm:w-[336px]"
+                    className="group relative flex w-[292px] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] sm:w-[336px]"
                   >
-                    {/* Studio Showcase Media Frame */}
-                    <div className="relative h-[182px] w-full overflow-hidden bg-[#ECEEF2]">
+                    {/* Studio Showcase Media Frame — Full Uncropped Book Cover */}
+                    <div className="relative flex h-[228px] w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[#F5F6F8] to-[#E8EBF0] p-4 sm:h-[240px]">
                       {showPhoto ? (
                         <img
                           src={safeCover}
@@ -198,10 +216,10 @@ export function NewArrivalsCarousel({
                           onError={() =>
                             setFailedImages((prev) => ({ ...prev, [book.id]: true }))
                           }
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                          className="max-h-full max-w-full rounded-lg object-contain shadow-[0_10px_26px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.07] transition-transform duration-500 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#1E3A8A] p-5 text-white">
+                        <div className="flex h-full w-full flex-col justify-between rounded-xl bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#1E3A8A] p-5 text-white shadow-[0_10px_24px_rgba(15,23,42,0.18)]">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-300">
                               DCS CUSAT
@@ -217,8 +235,19 @@ export function NewArrivalsCarousel({
                         </div>
                       )}
 
+                      {/* Subtle Apple-style Quick Preview Hover Cue */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        Quick Preview
+                      </span>
+
                       {isAdmin && (
-                        <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                        <div
+                          className="absolute right-3 top-3 flex items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button
                             type="button"
                             onClick={() => onEditBook(book)}
@@ -277,6 +306,7 @@ export function NewArrivalsCarousel({
                           href={bookHref}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#1E3A8A] transition-colors hover:text-[#0F172A] hover:underline hover:underline-offset-4 whitespace-nowrap"
                         >
                           <span>{isKohaLink ? 'Open Koha' : 'Find in OPAC'}</span>
@@ -317,6 +347,17 @@ export function NewArrivalsCarousel({
           </>
         )}
       </div>
+
+      <BookQuickPreviewModal
+        books={books}
+        selectedIndex={previewIndex}
+        opacUrl={opacUrl}
+        opacSearchTemplate={opacSearchTemplate}
+        isAdmin={isAdmin}
+        onClose={() => setPreviewIndex(null)}
+        onSelectIndex={(nextIndex) => setPreviewIndex(nextIndex)}
+        onEditBook={onEditBook}
+      />
     </section>
   );
 }

@@ -1,5 +1,4 @@
 import { ArrowUpRight, Pencil, Pin, Plus, Trash2 } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import type { DepartmentArchiveItem, NoticeItem } from '../types/library';
 import { formatDisplayDate, toSafeHref } from '../utils/url';
 
@@ -16,8 +15,6 @@ interface NoticesAndArchivesProps {
   onDeleteArchive: (archive: DepartmentArchiveItem) => void;
 }
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function NoticesAndArchives({
   notices,
   archives,
@@ -30,21 +27,13 @@ export function NoticesAndArchives({
   onEditArchive,
   onDeleteArchive,
 }: NoticesAndArchivesProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <section className="border-y border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Department Notice Board */}
           <div id="notices" className="lg:col-span-7">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
-              className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5"
-            >
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
               <div>
                 <p className="text-sm font-medium text-[#1E3A8A]">Department Notice Board</p>
                 <h2 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-[#0F172A]">
@@ -61,7 +50,7 @@ export function NoticesAndArchives({
                   Add Notice
                 </button>
               )}
-            </motion.div>
+            </div>
 
             {notices.length === 0 ? (
               <div className="mt-6 rounded-xl border border-slate-200 bg-[#F8FAFC] p-8 text-center text-sm text-slate-600">
@@ -69,19 +58,8 @@ export function NoticesAndArchives({
               </div>
             ) : (
               <div className="mt-2 divide-y divide-slate-200">
-                {notices.map((notice, idx) => (
-                  <motion.article
-                    key={notice.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{
-                      duration: 0.42,
-                      delay: Math.min(idx * 0.05, 0.2),
-                      ease: EASE_OUT_EXPO,
-                    }}
-                    className="py-6 first:pt-5"
-                  >
+                {notices.map((notice) => (
+                  <article key={notice.id} className="py-6 first:pt-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -149,7 +127,7 @@ export function NoticesAndArchives({
                         </div>
                       )}
                     </div>
-                  </motion.article>
+                  </article>
                 ))}
               </div>
             )}
@@ -157,13 +135,7 @@ export function NoticesAndArchives({
 
           {/* DCS Quick Archives */}
           <div id="archives" className="lg:col-span-5">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.46, delay: 0.06, ease: EASE_OUT_EXPO }}
-              className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5"
-            >
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
               <div>
                 <p className="text-sm font-medium text-[#1E3A8A]">Department Collections</p>
                 <h2 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-[#0F172A]">
@@ -180,7 +152,7 @@ export function NoticesAndArchives({
                   Add Archive
                 </button>
               )}
-            </motion.div>
+            </div>
 
             {archives.length === 0 ? (
               <div className="mt-6 rounded-xl border border-slate-200 bg-[#F8FAFC] p-8 text-center text-sm text-slate-600">
@@ -189,16 +161,8 @@ export function NoticesAndArchives({
             ) : (
               <div className="mt-5 space-y-4">
                 {archives.map((archive, index) => (
-                  <motion.article
+                  <article
                     key={archive.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{
-                      duration: 0.42,
-                      delay: Math.min(0.06 + index * 0.055, 0.24),
-                      ease: EASE_OUT_EXPO,
-                    }}
                     className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -259,7 +223,7 @@ export function NoticesAndArchives({
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </a>
                     </div>
-                  </motion.article>
+                  </article>
                 ))}
               </div>
             )}
