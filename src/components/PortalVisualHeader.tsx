@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ResourceLinkItem } from '../types/library';
-import { extractHostname, toSafeImageSrc } from '../utils/url';
+import {
+  extractHostname,
+  LIBRARY_SECTION_ONLY_IMAGE_URLS,
+  toSafeImageSrc,
+} from '../utils/url';
 
 interface PortalVisualHeaderProps {
   resource: ResourceLinkItem;
@@ -62,7 +66,10 @@ const MOTIF_THEMES: Record<
 };
 
 export function PortalVisualHeader({ resource, tall = false }: PortalVisualHeaderProps) {
-  const safeImageUrl = toSafeImageSrc(resource.imageUrl);
+  const candidateImageUrl = toSafeImageSrc(resource.imageUrl);
+  const safeImageUrl = LIBRARY_SECTION_ONLY_IMAGE_URLS.has(candidateImageUrl)
+    ? ''
+    : candidateImageUrl;
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {

@@ -9,6 +9,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ResourceCategory, ResourceLinkItem } from '../types/library';
 import { toSafeHref } from '../utils/url';
 import { PortalVisualHeader } from './PortalVisualHeader';
@@ -21,6 +22,8 @@ interface ResourceDirectoryProps {
   onDeleteResource: (resource: ResourceLinkItem) => void;
   onMoveResource: (resourceId: string, direction: 'prev' | 'next') => void;
 }
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const CATEGORY_TABS: Array<'All' | ResourceCategory> = [
   'All',
@@ -40,6 +43,7 @@ export function ResourceDirectory({
 }: ResourceDirectoryProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ResourceCategory>('All');
   const [filterText, setFilterText] = useState('');
+  const prefersReducedMotion = useReducedMotion();
 
   const filteredResources = useMemo(() => {
     const q = filterText.trim().toLowerCase();
@@ -70,7 +74,13 @@ export function ResourceDirectory({
 
   return (
     <section id="resources" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.48, ease: EASE_OUT_EXPO }}
+        className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+      >
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-[#1E3A8A]">
             Digital Resources &amp; E-Portal Directory
@@ -94,7 +104,7 @@ export function ResourceDirectory({
             Add Resource Portal
           </button>
         )}
-      </div>
+      </motion.div>
 
       {/* Filter Bar */}
       <div className="mt-8 flex flex-col gap-4 border-y border-slate-200 py-4 lg:flex-row lg:items-center lg:justify-between">
@@ -112,13 +122,21 @@ export function ResourceDirectory({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(tab)}
-                className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-sm ${
-                  active
-                    ? 'bg-white text-[#0F172A] shadow-sm'
-                    : 'text-slate-600 hover:text-[#0F172A]'
+                className={`relative rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-sm ${
+                  active ? 'text-[#0F172A]' : 'text-slate-600 hover:text-[#0F172A]'
                 }`}
               >
-                {tab === 'All' ? `All Portals (${resources.length})` : tab}
+                {active && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'resource-category-tab'}
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-md bg-white shadow-sm"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">
+                  {tab === 'All' ? `All Portals (${resources.length})` : tab}
+                </span>
               </button>
             );
           })}
@@ -142,7 +160,14 @@ export function ResourceDirectory({
 
       {/* Featured Main University Library Portal */}
       {featuredPortal && (
-        <article className="group mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
+        <motion.article
+          key={`featured-${selectedCategory}-${featuredPortal.id}`}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="group mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:border-slate-300 hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
             <div className="relative lg:col-span-5">
               <PortalVisualHeader resource={featuredPortal} tall />
@@ -200,7 +225,7 @@ export function ResourceDirectory({
               </div>
             </div>
           </div>
-        </article>
+        </motion.article>
       )}
 
       {/* Visual Resource Cards Grid */}
@@ -224,13 +249,24 @@ export function ResourceDirectory({
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {gridResources.map((resource) => {
+        <div
+          key={selectedCategory}
+          className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {gridResources.map((resource, idx) => {
             const globalIndex = resources.findIndex((r) => r.id === resource.id);
             return (
-              <article
+              <motion.article
                 key={resource.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.42,
+                  delay: Math.min((idx % 3) * 0.055, 0.18),
+                  ease: EASE_OUT_EXPO,
+                }}
+                className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_28px_rgba(15,23,42,0.06)]"
               >
                 <div className="relative">
                   <PortalVisualHeader resource={resource} />
@@ -282,7 +318,7 @@ export function ResourceDirectory({
                     )}
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

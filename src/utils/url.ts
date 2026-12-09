@@ -1,7 +1,18 @@
+export const HERO_ONLY_IMAGE_URL =
+  '/src/assets/images/hero_dcs_library_1796274075955.jpg';
+
+export const WELCOME_ONLY_IMAGE_URL =
+  '/src/assets/images/dcs_welcome_reading_1796359494137.jpg';
+
+export const LIBRARY_SECTION_ONLY_IMAGE_URLS = new Set<string>([
+  HERO_ONLY_IMAGE_URL,
+  WELCOME_ONLY_IMAGE_URL,
+]);
+
 export const IMAGE_GALLERY_PRESETS = [
   {
     label: 'DCS Library Reading Hall',
-    url: '/src/assets/images/hero_dcs_library_1796274075955.jpg',
+    url: HERO_ONLY_IMAGE_URL,
   },
   {
     label: 'CUSAT University Library Building',
@@ -9,7 +20,7 @@ export const IMAGE_GALLERY_PRESETS = [
   },
   {
     label: 'DCS Library Study Room',
-    url: '/src/assets/images/dcs_welcome_reading_1796359494137.jpg',
+    url: WELCOME_ONLY_IMAGE_URL,
   },
   {
     label: 'CUSAT Central Library Pavilion',
@@ -32,6 +43,10 @@ export const IMAGE_GALLERY_PRESETS = [
     url: '/src/assets/images/portal_academic_ebooks_1796274076416.jpg',
   },
 ] as const;
+
+export const PORTAL_IMAGE_PRESETS = IMAGE_GALLERY_PRESETS.filter(
+  (preset) => !LIBRARY_SECTION_ONLY_IMAGE_URLS.has(preset.url)
+);
 
 export const BOOK_COVER_PRESETS = [
   {

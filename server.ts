@@ -276,30 +276,69 @@ async function getStoredAdmin(): Promise<{ username: string; passwordHash: strin
   return localStore.admin;
 }
 
+function getFallbackPortalImageForMotif(motifStyle?: string): string {
+  switch (motifStyle) {
+    case 'repository':
+      return BUILTIN_IMAGE_PRESETS.digitalRepository;
+    case 'catalog':
+      return BUILTIN_IMAGE_PRESETS.opacCatalog;
+    case 'journals':
+      return BUILTIN_IMAGE_PRESETS.ejournalsResearch;
+    case 'ebooks':
+      return BUILTIN_IMAGE_PRESETS.academicEbooks;
+    case 'data':
+      return '';
+    default:
+      return BUILTIN_IMAGE_PRESETS.cusatCampus;
+  }
+}
+
 async function migrateSharedDefaultImages(): Promise<void> {
   const oldSharedUrl = BUILTIN_IMAGE_PRESETS.cusatCampus;
+  const welcomeOnlyUrl = BUILTIN_IMAGE_PRESETS.welcomeReading;
+  const disallowedPortalUrls = [
+    BUILTIN_IMAGE_PRESETS.welcomeReading,
+    BUILTIN_IMAGE_PRESETS.heroLibrary,
+  ];
 
   if (useMongoDb) {
     await SiteSettingsModel.updateOne(
       { singletonKey: 'main', 'welcomeSection.imageUrl': oldSharedUrl },
-      { $set: { 'welcomeSection.imageUrl': BUILTIN_IMAGE_PRESETS.welcomeReading } }
+      { $set: { 'welcomeSection.imageUrl': welcomeOnlyUrl } }
     );
     await ResourceLinkModel.updateOne(
       { title: 'CUSAT University Library', imageUrl: oldSharedUrl },
       { $set: { imageUrl: BUILTIN_IMAGE_PRESETS.universityLibrary } }
     );
+
+    const portalsWithSectionPhoto = await ResourceLinkModel.find({
+      imageUrl: { $in: disallowedPortalUrls },
+    }).lean<Array<{ _id: unknown; motifStyle?: string }>>();
+
+    for (const portal of portalsWithSectionPhoto) {
+      await ResourceLinkModel.updateOne(
+        { _id: portal._id },
+        { $set: { imageUrl: getFallbackPortalImageForMotif(portal.motifStyle) } }
+      );
+    }
     return;
   }
 
   let changed = false;
   if (localStore.settings.welcomeSection.imageUrl === oldSharedUrl) {
-    localStore.settings.welcomeSection.imageUrl = BUILTIN_IMAGE_PRESETS.welcomeReading;
+    localStore.settings.welcomeSection.imageUrl = welcomeOnlyUrl;
     changed = true;
   }
   const uniResource = localStore.resources.find((r) => r.title === 'CUSAT University Library');
   if (uniResource && uniResource.imageUrl === oldSharedUrl) {
     uniResource.imageUrl = BUILTIN_IMAGE_PRESETS.universityLibrary;
     changed = true;
+  }
+  for (const res of localStore.resources) {
+    if (disallowedPortalUrls.includes(res.imageUrl as (typeof disallowedPortalUrls)[number])) {
+      res.imageUrl = getFallbackPortalImageForMotif(res.motifStyle);
+      changed = true;
+    }
   }
   if (changed) {
     saveLocalStore();
@@ -340,7 +379,10 @@ async function connectDatabase(): Promise<void> {
 
   try {
     if (mongoose.connection.readyState !== 1) {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+      });
     }
     useMongoDb = true;
     await seedDatabaseIfEmpty();
@@ -561,6 +603,11 @@ export function createApiApp(): express.Express {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
+  });
+
+  // Fast health check that does not block on remote database connectivity
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true, database: useMongoDb ? 'mongodb' : 'local' });
   });
 
   // Ensure MongoDB / store initialization completes before API or upload routes execute
@@ -1678,7 +1725,11 @@ export function createApiApp(): express.Express {
 }
 
 async function startServer(): Promise<void> {
-  await ensureDatabaseReady();
+  // Warm up database connection in the background; /api and /uploads routes await ensureDatabaseReady()
+  void ensureDatabaseReady().catch((err) => {
+    console.error('Background database warmup failed:', err);
+  });
+
   const app = createApiApp();
 
   // ── Vite Dev Middleware or Production Static Build ─────────────────────────
@@ -1686,12 +1737,17 @@ async function startServer(): Promise<void> {
   const distDir = path.resolve(__dirname, 'dist');
 
   if (!isProduction) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
+    const vitePromise = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      })
+    );
+    app.use((req, res, next) => {
+      vitePromise
+        .then((vite) => vite.middlewares(req, res, next))
+        .catch(next);
     });
-    app.use(vite.middlewares);
   } else if (fs.existsSync(distDir)) {
     app.use(express.static(distDir));
     app.get('*', (req, res, next) => {
@@ -1703,18 +1759,28 @@ async function startServer(): Promise<void> {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(
-      `DCS Library · CUSAT server running on http://0.0.0.0:${PORT} (${useMongoDb ? 'MongoDB Atlas' : 'Local Store'})`
-    );
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`DCS Library · CUSAT server running on http://0.0.0.0:${PORT}`);
+  });
+
+  server.on('error', (err) => {
+    console.error('Failed to bind server port:', err);
+    process.exitCode = 1;
   });
 }
 
-const isDirectExecution =
-  typeof process !== 'undefined' &&
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]) === __filename;
+const isDirectExecution = (() => {
+  if (typeof process === 'undefined' || !process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(__filename);
+  } catch {
+    return path.resolve(process.argv[1]) === __filename;
+  }
+})();
 
 if (!isVercelRuntime && isDirectExecution) {
-  void startServer();
+  void startServer().catch((err) => {
+    console.error('Fatal server startup error:', err);
+    process.exitCode = 1;
+  });
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { X } from 'lucide-react';
 import type { ResourceCategory, ResourceLinkItem } from '../types/library';
+import { PORTAL_IMAGE_PRESETS } from '../utils/url';
 import { ImagePickerControl } from './ImagePickerControl';
 import { PortalVisualHeader } from './PortalVisualHeader';
 
@@ -151,6 +152,7 @@ export function ResourceEditorModal({
                 id="res-image"
                 label="Card Image / Thumbnail"
                 value={imageUrl}
+                presets={PORTAL_IMAGE_PRESETS}
                 onChange={setImageUrl}
                 onUploadFile={onUploadImage}
               />

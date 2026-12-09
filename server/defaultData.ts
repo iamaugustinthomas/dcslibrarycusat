@@ -237,7 +237,7 @@ export const DEFAULT_RESOURCES: Omit<ResourceLinkItem, 'id'>[] = [
     description:
       'Multidisciplinary collection of peer-reviewed journals, reference works, and books in computer science, AI, and engineering.',
     url: 'http://onlinelibrary.wiley.com/',
-    imageUrl: BUILTIN_IMAGE_PRESETS.heroLibrary,
+    imageUrl: BUILTIN_IMAGE_PRESETS.ejournalsResearch,
     category: 'E-Journals & Databases',
     featured: false,
     order: 10,

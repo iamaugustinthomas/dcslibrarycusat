@@ -13,6 +13,7 @@ import { NoticesAndArchives } from './components/NoticesAndArchives';
 import { ResourceDirectory } from './components/ResourceDirectory';
 import { ResourceEditorModal } from './components/ResourceEditorModal';
 import { SiteSettingsModal, type SettingsTab } from './components/SiteSettingsModal';
+import { SplashScreen } from './components/SplashScreen';
 import { ToastContainer } from './components/ToastContainer';
 import { WelcomeSection } from './components/WelcomeSection';
 import { libraryApi } from './services/api';
@@ -36,6 +37,8 @@ type DeleteTarget =
 
 export default function App() {
   const [loading, setLoading] = useState(true);
+  const [minSplashDone, setMinSplashDone] = useState(false);
+  const [splashDismissed, setSplashDismissed] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   const [settings, setSettings] = useState<SiteSettingsData | null>(null);
@@ -110,6 +113,16 @@ export default function App() {
   useEffect(() => {
     void loadPortalData();
   }, [loadPortalData]);
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => {
+      setMinSplashDone(true);
+    }, reduced ? 200 : 850);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (settings?.typography) {
@@ -337,16 +350,9 @@ export default function App() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 text-center">
-        <p className="font-serif text-2xl font-semibold text-[#0F172A]">DCS Library · CUSAT</p>
-        <p className="mt-2 text-sm text-slate-600">Loading library catalog and digital portals...</p>
-      </div>
-    );
-  }
+  const showSplash = !splashDismissed && !loadError && (loading || !minSplashDone);
 
-  if (loadError || !settings) {
+  if (loadError && !settings) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 text-center">
         <p className="font-serif text-2xl font-semibold text-[#0F172A]">
@@ -383,6 +389,13 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <SplashScreen
+        visible={showSplash}
+        readyToDismiss={!loading && Boolean(settings)}
+        onDismiss={() => setSplashDismissed(true)}
+      />
+      {settings && (
+        <>
       <Header
         settings={settings}
         isAdmin={isAdmin}
@@ -549,6 +562,8 @@ export default function App() {
       />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        </>
+      )}
     </div>
   );
 }
