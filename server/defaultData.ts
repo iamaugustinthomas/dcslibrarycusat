@@ -27,11 +27,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   institutionName: 'Department of Computer Science, Cochin University of Science and Technology',
   heroHeading: 'Department of Computer Science Library',
   heroSubtitle:
-    'Search the CUSAT OPAC holdings, explore national e-journal subscriptions, and access departmental theses, question banks, and research archives from one quiet academic workspace.',
+    'Search the DCS Koha library holdings, explore national e-journal subscriptions, and access departmental theses, question banks, and research archives from one quiet academic workspace.',
   heroImageUrl: BUILTIN_IMAGE_PRESETS.heroLibrary,
   heroImageCaption: 'DCS Reading Hall · South Kalamassery Campus',
   opacUrl: 'http://opac.cusat.ac.in/',
-  opacSearchTemplate: 'http://opac.cusat.ac.in/cgi-bin/koha/opac-search.pl?q={query}',
+  opacSearchTemplate: 'http://172.16.65.240:8000/cgi-bin/koha/opac-search.pl?q={query}',
   unionOpacUrl: 'http://unionopac.cusat.ac.in/',
   dcsKohaLabel: 'DCS Koha Students Login OPAC',
   dcsKohaUrl: 'http://172.16.65.240:8000/',

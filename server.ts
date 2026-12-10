@@ -366,12 +366,55 @@ async function ensureDcsKohaResource(): Promise<void> {
   }
 }
 
+async function migrateDefaultOpacSearchToDcsKoha(): Promise<void> {
+  const legacyOpacSearchPattern =
+    /^https?:\/\/opac\.cusat\.ac\.in\/cgi-bin\/koha\/opac-search\.pl\?q=\{query\}$/i;
+
+  const buildDcsKohaSearchTemplate = (dcsKohaUrl?: string): string => {
+    try {
+      const parsed = new URL((dcsKohaUrl || '').trim());
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return `${parsed.origin}/cgi-bin/koha/opac-search.pl?q={query}`;
+      }
+    } catch {
+      // Fall back to default DCS Koha search template
+    }
+    return DEFAULT_SITE_SETTINGS.opacSearchTemplate;
+  };
+
+  if (useMongoDb) {
+    const settingsDoc = await SiteSettingsModel.findOne({ singletonKey: 'main' }).lean<{
+      opacSearchTemplate?: string;
+      dcsKohaUrl?: string;
+    }>();
+    if (
+      settingsDoc &&
+      typeof settingsDoc.opacSearchTemplate === 'string' &&
+      legacyOpacSearchPattern.test(settingsDoc.opacSearchTemplate.trim())
+    ) {
+      await SiteSettingsModel.updateOne(
+        { singletonKey: 'main' },
+        { $set: { opacSearchTemplate: buildDcsKohaSearchTemplate(settingsDoc.dcsKohaUrl) } }
+      );
+    }
+    return;
+  }
+
+  if (legacyOpacSearchPattern.test(localStore.settings.opacSearchTemplate.trim())) {
+    localStore.settings.opacSearchTemplate = buildDcsKohaSearchTemplate(
+      localStore.settings.dcsKohaUrl
+    );
+    saveLocalStore();
+  }
+}
+
 async function connectDatabase(): Promise<void> {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) {
     useMongoDb = false;
     await migrateSharedDefaultImages();
     await ensureDcsKohaResource();
+    await migrateDefaultOpacSearchToDcsKoha();
     saveLocalStore();
     console.log('MONGODB_URI not configured — using persistent local server store.');
     return;
@@ -388,11 +431,13 @@ async function connectDatabase(): Promise<void> {
     await seedDatabaseIfEmpty();
     await migrateSharedDefaultImages();
     await ensureDcsKohaResource();
+    await migrateDefaultOpacSearchToDcsKoha();
     console.log('Connected to MongoDB Atlas and verified DCS Library seed data.');
   } catch (error) {
     useMongoDb = false;
     await migrateSharedDefaultImages();
     await ensureDcsKohaResource();
+    await migrateDefaultOpacSearchToDcsKoha();
     saveLocalStore();
     console.warn(
       'MongoDB Atlas connection unavailable; using persistent local server store:',

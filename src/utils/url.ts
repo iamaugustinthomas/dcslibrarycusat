@@ -110,9 +110,13 @@ export function toSafeImageSrc(rawUrl: string | undefined | null): string {
 export function extractHostname(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
-    return parsed.hostname.replace(/^www\./, '');
+    const cleanHost = parsed.hostname.replace(/^www\./, '');
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(cleanHost)) {
+      return '';
+    }
+    return cleanHost;
   } catch {
-    return rawUrl;
+    return '';
   }
 }
 
@@ -122,14 +126,15 @@ export function buildOpacSearchHref(
   opacSearchTemplate: string
 ): string {
   const cleanQuery = query.trim();
+  const safeFallback = toSafeHref(opacUrl, 'http://172.16.65.240:8000/');
   if (!cleanQuery) {
-    return toSafeHref(opacUrl, 'http://opac.cusat.ac.in/');
+    return safeFallback;
   }
   const encoded = encodeURIComponent(cleanQuery);
   const candidate = opacSearchTemplate.includes('{query}')
     ? opacSearchTemplate.replace('{query}', encoded)
     : `${opacSearchTemplate}${encoded}`;
-  return toSafeHref(candidate, toSafeHref(opacUrl, 'http://opac.cusat.ac.in/'));
+  return toSafeHref(candidate, safeFallback);
 }
 
 export function formatDisplayDate(isoDate: string): string {

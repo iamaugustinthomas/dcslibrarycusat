@@ -351,7 +351,7 @@ export function SiteSettingsModal({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700">
-                      OPAC Search Query Template
+                      DCS Koha Search Query Template
                     </label>
                     <input
                       type="text"
@@ -360,7 +360,7 @@ export function SiteSettingsModal({
                       onChange={(e) =>
                         setDraft({ ...draft, opacSearchTemplate: e.target.value })
                       }
-                      placeholder="http://opac.cusat.ac.in/cgi-bin/koha/opac-search.pl?q={query}"
+                      placeholder="Enter Koha search query URL template with {query}"
                       className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 px-3.5 font-mono text-xs text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                     />
                   </div>
@@ -390,7 +390,7 @@ export function SiteSettingsModal({
                       onChange={(e) =>
                         setDraft({ ...draft, dcsKohaUrl: e.target.value })
                       }
-                      placeholder="http://172.16.65.240:8000/"
+                      placeholder="Enter DCS Koha student portal URL"
                       className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 px-3.5 font-mono text-xs text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                     />
                   </div>

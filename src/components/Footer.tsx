@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { SiteSettingsData } from '../types/library';
 import { toSafeHref } from '../utils/url';
+import { MaintainerCardModal } from './MaintainerCardModal';
 
 interface FooterProps {
   settings: SiteSettingsData;
@@ -15,6 +17,8 @@ export function Footer({
   onOpenAdminLogin,
   onOpenSettings,
 }: FooterProps) {
+  const [maintainerOpen, setMaintainerOpen] = useState(false);
+
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -88,13 +92,24 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row">
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} {settings.libraryInfo.contact.department}, CUSAT.
           </p>
-          <p>{settings.libraryInfo.contact.email}</p>
+          <button
+            type="button"
+            onClick={() => setMaintainerOpen(true)}
+            className="w-fit cursor-pointer whitespace-nowrap font-medium text-slate-500 transition-colors hover:text-[#1E3A8A] hover:underline hover:underline-offset-4 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]"
+          >
+            Developer
+          </button>
         </div>
       </div>
+
+      <MaintainerCardModal
+        open={maintainerOpen}
+        onClose={() => setMaintainerOpen(false)}
+      />
     </footer>
   );
 }

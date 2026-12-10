@@ -31,9 +31,9 @@ interface HeaderProps {
 
 const NAV_ITEMS = [
   { label: 'Catalog', href: '#catalog' },
+  { label: 'Newly Added', href: '#new-arrivals' },
   { label: 'Resources', href: '#resources' },
   { label: 'Notices', href: '#notices' },
-  { label: 'Archives', href: '#archives' },
   { label: 'Library Info', href: '#library-info' },
 ];
 
@@ -138,7 +138,7 @@ export function Header({
       )}
 
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <a
             href="#top"
             className="font-serif text-lg font-semibold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 sm:text-xl"
@@ -175,7 +175,7 @@ export function Header({
               href={universityLibraryHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#172554] whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#172554] whitespace-nowrap shrink-0"
             >
               <span>University Library</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -229,8 +229,8 @@ export function Header({
           aria-label="Library announcement"
           className="border-b border-slate-200 bg-[#EFF4FB] text-[#0F172A]"
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 leading-relaxed">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 text-xs sm:px-6 sm:text-sm lg:px-8">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-snug">
               <span className="font-semibold text-[#1E3A8A]">Notice</span>
               <span className="text-slate-400" aria-hidden="true">
                 ·

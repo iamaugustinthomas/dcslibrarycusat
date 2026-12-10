@@ -227,7 +227,7 @@ export function BookEditorModal({
               type="url"
               value={catalogUrl}
               onChange={(e) => setCatalogUrl(e.target.value)}
-              placeholder="http://172.16.65.240:8000/"
+              placeholder="Enter Koha or OPAC catalog URL"
               className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 px-3.5 font-mono text-xs text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
             />
           </div>

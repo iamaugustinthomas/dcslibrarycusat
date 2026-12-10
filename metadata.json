@@ -1,6 +1,8 @@
 {
-  "name": "DCS Library · CUSAT",
+  "name": "Remix Remix 3 DCS Library · CUSAT",
   "description": "Department of Computer Science (DCS) Library portal for Cochin University of Science and Technology (CUSAT), featuring CUSAT OPAC catalog search, digital e-resources directory, department notices, archives, and full admin management backed by MongoDB Atlas.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -99,7 +99,7 @@ export function NewArrivalsCarousel({
     <section
       id="new-arrivals"
       aria-labelledby="new-arrivals-heading"
-      className="border-b border-slate-200/80 bg-[#F5F5F7]"
+      className="scroll-mt-14 border-b border-slate-200/80 bg-[#F5F5F7]"
     >
       <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8 lg:py-11">
         {/* Apple Developer Editorial Shelf Header */}

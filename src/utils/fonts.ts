@@ -238,9 +238,38 @@ export function getBodyFontStack(key: BodyFontKey | undefined): string {
   return found?.stack ?? BODY_FONT_OPTIONS[0].stack;
 }
 
+const TYPOGRAPHY_CACHE_KEY = 'dcs_library_typography_v1';
+
 export function applyTypography(typography: TypographyConfig | undefined): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.style.setProperty('--app-font-serif', getHeadingFontStack(typography?.headingFont));
   root.style.setProperty('--app-font-sans', getBodyFontStack(typography?.bodyFont));
+  if (typography) {
+    try {
+      window.localStorage.setItem(TYPOGRAPHY_CACHE_KEY, JSON.stringify(typography));
+    } catch {
+      // Ignore storage errors in private contexts
+    }
+  }
+}
+
+export function restoreCachedTypography(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = window.localStorage.getItem(TYPOGRAPHY_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Partial<TypographyConfig>;
+    if (parsed && (parsed.headingFont || parsed.bodyFont)) {
+      const root = document.documentElement;
+      if (parsed.headingFont) {
+        root.style.setProperty('--app-font-serif', getHeadingFontStack(parsed.headingFont));
+      }
+      if (parsed.bodyFont) {
+        root.style.setProperty('--app-font-sans', getBodyFontStack(parsed.bodyFont));
+      }
+    }
+  } catch {
+    // Ignore invalid cache
+  }
 }

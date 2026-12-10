@@ -100,7 +100,9 @@ export function PortalVisualHeader({ resource, tall = false }: PortalVisualHeade
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/95 font-serif text-xs font-semibold tracking-tight text-[#0F172A] shadow-sm">
               {resource.monogram || 'CS'}
             </span>
-            <span className="truncate font-mono text-xs text-white/90">{hostname}</span>
+            {hostname && (
+              <span className="truncate font-mono text-xs text-white/90">{hostname}</span>
+            )}
           </div>
         </div>
       </div>
@@ -187,7 +189,9 @@ export function PortalVisualHeader({ resource, tall = false }: PortalVisualHeade
       <div className="relative flex h-full flex-col justify-between p-4">
         <div className="flex items-center justify-between gap-2">
           <span className={`text-xs font-medium ${motif.accent}`}>{motif.label}</span>
-          <span className="font-mono text-xs text-white/65">{hostname}</span>
+          {hostname && (
+            <span className="font-mono text-xs text-white/65">{hostname}</span>
+          )}
         </div>
 
         <div className="flex items-end justify-between gap-3">

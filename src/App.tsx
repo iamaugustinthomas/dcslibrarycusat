@@ -418,9 +418,17 @@ export default function App() {
       />
 
       <main>
+        <HeroCatalogSearch
+          settings={settings}
+          resourceCount={resources.length}
+          isAdmin={isAdmin}
+          onEditHeroSettings={() => openSettingsTab('general')}
+          onChangeHeroImage={() => openSettingsTab('welcomeImages')}
+        />
+
         <NewArrivalsCarousel
           books={books}
-          opacUrl={settings.opacUrl}
+          opacUrl={settings.dcsKohaUrl}
           opacSearchTemplate={settings.opacSearchTemplate}
           isAdmin={isAdmin}
           onAddBook={() => {
@@ -432,14 +440,6 @@ export default function App() {
             setBookModalOpen(true);
           }}
           onDeleteBook={(item) => setDeleteTarget({ kind: 'book', item })}
-        />
-
-        <HeroCatalogSearch
-          settings={settings}
-          resourceCount={resources.length}
-          isAdmin={isAdmin}
-          onEditHeroSettings={() => openSettingsTab('general')}
-          onChangeHeroImage={() => openSettingsTab('welcomeImages')}
         />
 
         <WelcomeSection
