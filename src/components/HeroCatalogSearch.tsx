@@ -69,9 +69,9 @@ export function HeroCatalogSearch({
       className="border-b border-slate-200 bg-white lg:flex lg:min-h-[min(calc(100svh-5.75rem),760px)] lg:flex-col lg:justify-center"
     >
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/90 pb-4">
+        <div className="relative flex flex-col items-center justify-center gap-3 border-b border-slate-200/90 pb-4 text-center">
           <h1
-            className={`font-serif text-[clamp(1.4rem,2.85vw,2.6rem)] font-semibold leading-[1.12] tracking-tight text-[#0F172A] ${
+            className={`text-center font-serif text-[clamp(1.4rem,2.85vw,2.6rem)] font-semibold leading-[1.12] tracking-tight text-[#0F172A] ${
               isSingleLineHeading ? 'lg:whitespace-nowrap' : ''
             }`}
           >
@@ -82,7 +82,7 @@ export function HeroCatalogSearch({
             <button
               type="button"
               onClick={onEditHeroSettings}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] whitespace-nowrap lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit Hero &amp; OPAC
